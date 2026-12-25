@@ -33,7 +33,7 @@ function header(){
 
       <nav>
         <a href="${BASE}exercise/">All exercises ↗</a>
-        <a href="${BASE}#machines">Explore All Machines ↗</a>
+        <a href="${BASE}#machines">All machines ↗</a>
         <a href="${BASE}#how-it-works">How it works ↗</a>
       </nav>
 
