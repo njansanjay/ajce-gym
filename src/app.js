@@ -22,7 +22,35 @@ const marks={'Chest & shoulders':'↗','Back':'↙','Arms':'⌁','Legs':'╱','C
 let favorites=new Set(JSON.parse(localStorage.getItem('ajce-favorites')||'[]'));
 const saveFavorites=()=>localStorage.setItem('ajce-favorites',JSON.stringify([...favorites]));
 
-function header(){return `<header class="site-header">${brand(BASE)}<div class="header-center">FORM MADE SIMPLE. ONE MOVEMENT AT A TIME.</div><nav><a href="${BASE}exercise/">All exercises ↗</a><a href="${BASE}#machines">Explore All Machines ↗</a><a href="${BASE}#how-it-works">How it works ↗</a></nav></header>`;}
+function header(){
+  return `
+    <header class="site-header">
+      ${brand(BASE)}
+
+      <div class="header-center">
+        FORM MADE SIMPLE. ONE MOVEMENT AT A TIME.
+      </div>
+
+      <nav>
+        <a href="${BASE}exercise/">All exercises ↗</a>
+        <a href="${BASE}#machines">Explore All Machines ↗</a>
+        <a href="${BASE}#how-it-works">How it works ↗</a>
+      </nav>
+
+      <button
+        class="theme-toggle"
+        id="theme-toggle"
+        type="button"
+        aria-label="Switch to dark mode"
+        title="Switch theme"
+      >
+        <span id="theme-icon">☾</span>
+      </button>
+
+    </header>
+  `;
+}
+
 function footer(){return `<footer class="footer"><div class="footer-logo">AJCE-GYM</div><p>Built for the machines in our gym. Start light and ask a trainer whenever setup is unclear.</p><div><a href="${BASE}">All machines</a><a href="${BASE}#how-it-works">How it works</a><a href="https://www.acefitness.org/resources/everyone/exercise-library/" target="_blank" rel="noopener noreferrer">Exercise reference ↗</a></div><small>Reference videos show the exercise. AJCE machine setup may differ. Workout GIFs © Gym Visual, used with permission.</small></footer>`;}
 function card(m){const g=guides[m.family];return `<article class="machine-card" data-category="${esc(m.category)}" data-search="${esc((m.name+' '+m.category+' '+g.label).toLowerCase())}"><div class="card-top"><span class="card-no">${String(m.number).padStart(2,'0')} / 57</span><button class="favorite ${favorites.has(m.slug)?'is-favorite':''}" type="button" data-favorite="${esc(m.slug)}" aria-label="${favorites.has(m.slug)?'Remove from':'Add to'} saved machines">${favorites.has(m.slug)?'♥':'♡'}</button></div><a class="card-link" href="${href(m)}"><div class="card-symbol machine-thumbnail">${workoutMatches[m.family]?.[0]?`<img src="${BASE}thumbnails/${workoutMatches[m.family][0].id}.png" alt="${esc(m.name)}" width="180" height="180" loading="lazy">`:`<img src="${BASE}station-photos/${m.number}.jpg" alt="${esc(m.name)} in AJCE gym" width="180" height="180" loading="lazy">`}</div><div class="card-content"><span class="pill">${esc(m.category)}</span><h3>${esc(m.name)}</h3><p>${esc(g.label)} · ${esc(m.zone)}</p><span class="card-cta">Open guide <b>↗</b></span></div></a></article>`;}
 
@@ -53,7 +81,6 @@ function unitNote(m){
   return 'Check the seat, pad, and pin settings on this exact unit before adding load.';
 }
 function youtubeEmbed(url){if(!url)return null;try{const u=new URL(url);let id;if(u.hostname==='youtu.be')id=u.pathname.slice(1);else if(u.hostname==='youtube.com'||u.hostname==='www.youtube.com')id=u.pathname.startsWith('/shorts/')?u.pathname.split('/')[2]:u.searchParams.get('v');if(!id||!/^[A-Za-z0-9_-]{11}$/.test(id))return null;return `https://www.youtube-nocookie.com/embed/${id}`;}catch{return null;}}
-
 function renderMachine(m){
   const g=guides[m.family];if(!g)throw new Error(`Missing guide for ${m.name}`);
   document.title=`${m.name} | AJCE-GYM guide`;
@@ -79,3 +106,41 @@ else if(slugFromPath()==='machines')renderHome();
 else if(current)renderMachine(current);
 else if(slugFromPath())app.innerHTML=`${header()}<main class="not-found"><span class="eyebrow dark">404 / MACHINE NOT FOUND</span><h1>Wrong turn?</h1><p>That QR address is not in the AJCE inventory.</p><a class="button button-dark" href="${BASE}">Explore all machines ↗</a></main>${footer()}`;
 else renderHome();
+
+// Apply the saved theme when the website loads
+const savedTheme = localStorage.getItem('ajce-theme') || 'light';
+
+document.documentElement.dataset.theme = savedTheme;
+
+// Update the theme button icon
+function updateThemeButton(theme) {
+    const icon = document.getElementById('theme-icon');
+    const button = document.getElementById('theme-toggle');
+
+    if (!icon || !button) return;
+
+    icon.textContent = theme === 'dark' ? '☀' : '☾';
+
+    button.setAttribute(
+        'aria-label',
+        theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
+    );
+}
+
+updateThemeButton(savedTheme);
+
+// Listen for theme button clicks
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('#theme-toggle');
+
+    if (!button) return;
+
+    const currentTheme = document.documentElement.dataset.theme;
+    const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+
+    document.documentElement.dataset.theme = newTheme;
+
+    localStorage.setItem('ajce-theme', newTheme);
+
+    updateThemeButton(newTheme);
+});
