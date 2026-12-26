@@ -7,7 +7,7 @@ import workoutMatches from './workoutMatches.json';
 import { renderLibrary, renderWorkout } from './library.js';
 import { brand, mediaPanel, bindMedia } from './components.js';
 import {loadExerciseVideos} from './exerciseVideos.js';
-import {renderMusclePanel, updateMusclePanel} from './muscles.js';
+import {bindMusclePanel, renderMusclePanel} from './muscles.js';
 import './guide.css';
 const matchedVideos=await loadExerciseVideos(import.meta.env.BASE_URL);
 
@@ -95,7 +95,7 @@ function renderMachine(m){
     <div class="under-hero"><span>01 &nbsp; FIND THE MACHINE</span><span>02 &nbsp; SET IT UP</span><span>03 &nbsp; MOVE WITH CONTROL</span></div>
     <section class="guide-body"><div class="guide-primary"><div class="section-title"><span class="eyebrow dark">01 / THE SETUP</span><h2>Before the first rep.</h2></div><div class="instruction-list">${g.setup.map((s,i)=>`<div class="instruction"><span>${String(i+1).padStart(2,'0')}</span><p>${esc(s)}</p></div>`).join('')}</div><div class="section-title move-title"><span class="eyebrow dark">02 / THE MOVEMENT</span><h2>Make every rep count.</h2></div><div class="instruction-list">${g.steps.map((s,i)=>`<div class="instruction"><span>${String(i+1).padStart(2,'0')}</span><p>${esc(s)}</p></div>`).join('')}</div><div class="coach-cue"><span>✳ &nbsp; COACH'S CUE</span><strong>${esc(g.cue)}</strong></div></div><aside class="guide-aside"><div class="mistake-panel"><span class="eyebrow light">03 / WATCH OUT FOR</span><h2>Common mistakes.</h2><ul>${g.mistakes.map((s,i)=>`<li><span>${String(i+1).padStart(2,'0')}</span>${esc(s)}</li>`).join('')}</ul></div><div class="unit-panel"><span class="eyebrow dark">THIS EXACT STATION</span><p>${esc(unitNote(m))}</p><div class="unit-id"><span>STATION</span><code>${String(m.number).padStart(2,'0')}</code></div></div></aside></section>
     </main>${footer()}`;
-  bindMedia(BASE,gifs,matchedVideos,e=>updateMusclePanel(BASE,m,e));
+  bindMedia(BASE,gifs,matchedVideos,bindMusclePanel(m,gifs[0]));
   $('#save-machine').onclick=e=>{if(favorites.has(m.slug))favorites.delete(m.slug);else favorites.add(m.slug);saveFavorites();e.currentTarget.classList.toggle('is-favorite');e.currentTarget.textContent=favorites.has(m.slug)?'♥':'♡';};
 
 }
